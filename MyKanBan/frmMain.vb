@@ -61,7 +61,7 @@ Public Class frmMain
             rbtUrgency3.Checked = False
         End If
 
-        'orderCards()
+        orderCards()
 
     End Sub
 
@@ -70,11 +70,13 @@ Public Class frmMain
         Dim newCard As New Cards(title, description, dueDate, urgency, completion)
         Dim targetBox As GroupBox = If(urgency = 0, grpNotices, grpToDo)
         targetBox.Controls.Add(newCard)
-        stackCards()
+
+        createCardsList()
+        orderCards()
     End Sub
 
     Public Sub orderCards()
-        createCardsList()
+
         Dim swaps As Boolean
         Dim temp As Cards
 
@@ -82,16 +84,18 @@ Public Class frmMain
         While swaps <> False
             swaps = False
             For count = 0 To CardManager.arrSize - 2 'Bubble sort go here at some point trusttt
+
                 If CardManager.cardsList(count).dueDate > CardManager.cardsList(count + 1).dueDate Then
                     temp = CardManager.cardsList(count + 1)
                     CardManager.cardsList(count + 1) = CardManager.cardsList(count)
                     CardManager.cardsList(count) = temp
                     swaps = True
                 End If
+
+
             Next count
 
         End While
-
         stackCards()
 
     End Sub
@@ -152,37 +156,41 @@ Public Class frmMain
         Dim cardLength As Integer = 310
         Dim cardYPos As Integer
 
-        For count = 0 To CardManager.cardsList.Count - 1
-            If count = 0 Then
-                cardYPos = 0
+        For count = 0 To CardManager.arrSize - 1
+            If CardManager.cardsList(count) IsNot Nothing Then
+                If count = 0 Then
+                    cardYPos = 0
+                    CardManager.cardsList(count).Location = New Point(0, cardYPos)
+                ElseIf count = 1 Then
+                    cardYPos = 300
+                    CardManager.cardsList(count).Location = New Point(0, cardYPos)
+                ElseIf count > 1 And count < CardManager.cardsList.Count - 1 Then
+                    cardYPos = cardLength + (count - 1) * posSpacing
+                    CardManager.cardsList(count).Location = New Point(0, cardYPos)
+                End If
                 CardManager.cardsList(count).Location = New Point(0, cardYPos)
-            ElseIf count = 1 Then
-                cardYPos = 300
-                CardManager.cardsList(count).Location = New Point(0, cardYPos)
-            Else
-                cardYPos = cardLength + (count - 1) * posSpacing
-                CardManager.cardsList(count).Location = New Point(0, cardYPos)
+                CardManager.cardsList(count).BringToFront()
             End If
-            CardManager.cardsList(count).Location = New Point(0, cardYPos)
-            CardManager.cardsList(count).BringToFront()
+
         Next count
     End Sub
-    Public Sub stackAll()
 
-    End Sub
     Public Sub createCardsList() 'NEEDS MUCH WORK
+        CardManager.arrSize = 0
         For Each group As GroupBox In {grpNotices, grpToDo, grpInProgress, grpDone}
-            Dim arrSize As Integer = group.Controls.OfType(Of Cards)().Count()
-            ReDim Preserve CardManager.cardsList(arrSize - 1)
-            Dim count As Integer = 0
+
+
             For Each ctrl As Control In group.Controls
                 If TypeOf ctrl Is Cards Then
-                    CardManager.cardsList(count) = DirectCast(ctrl, Cards)
-                    count = count + 1
                     CardManager.arrSize = CardManager.arrSize + 1
+                    ReDim Preserve CardManager.cardsList(CardManager.arrSize)
+                    CardManager.cardsList(CardManager.arrSize - 1) = DirectCast(ctrl, Cards)
+
+
                 End If
 
             Next
+
         Next
     End Sub
 
@@ -193,10 +201,6 @@ Public Class frmMain
 
             Next
         Next group
-    End Sub
-    Public Sub redimCardList()
-        CardManager.arrSize = CardManager.arrSize + 1
-        ReDim Preserve CardManager.cardsList(CardManager.arrSize)
     End Sub
 End Class
 
@@ -244,14 +248,10 @@ Public Class Cards
         lblDueDate.Text = "Due " & Format(dueDate, "Short Date")
         Me.Controls.Add(lblDueDate)
 
-        redimCardList() 'Redims the cardsList array to make space for the new car
-        CardManager.cardsList(CardManager.arrSize) = Me 'Adds the card to the cardsList array
+
 
     End Sub
-    Public Sub redimCardList()
-        CardManager.arrSize = CardManager.arrSize + 1
-        ReDim Preserve CardManager.cardsList(CardManager.arrSize)
-    End Sub
+
     Public Sub updateColour(urgency)
         If urgency = 0 Then
             Me.BackColor = Color.MediumTurquoise
@@ -280,6 +280,6 @@ Public Class Cards
 
 End Class
 Public Class CardManager
-    Public Shared arrSize As Integer = 1
+    Public Shared arrSize As Integer = 0
     Public Shared cardsList(arrSize) As Cards
 End Class
