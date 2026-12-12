@@ -165,7 +165,7 @@ Public Class frmMain
         'stackCards(grpNotices)
         'stackCards(grpToDo)
         'stackCards(grpInProgress)
-        'stackCards(grpDone)
+        'stackCards(grpDone)f
     End Sub
     Public Sub createCardsList() 'NEEDS MUCH WORK
         For Each group As GroupBox In {grpNotices, grpToDo, grpInProgress, grpDone}
